@@ -1,0 +1,24 @@
+site_name: The Kuebiko Archives
+site_description: Open-source deep research across the world's free public archives.
+repo_url: https://github.com/onatsheh/kuebiko-archives
+repo_name: onatsheh/kuebiko-archives
+
+theme:
+  name: material
+
+# Keep to basic features: Material for MkDocs reaches end of life in May 2027,
+# and its successor can read a simple config like this one.
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Sources: sources.md
+  - CLI: cli.md
+  - MCP server: mcp.md
+  - Configuration: configuration.md
+  - Architecture: architecture.md
+  - Adding a source: adding-a-source.md
