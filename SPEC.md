@@ -48,6 +48,7 @@ kuebiko-archives/
 │   ├── cli.py              # typer app
 │   ├── mcp_server.py       # MCP server exposing core ops as tools
 │   ├── config.py           # pydantic-settings; TOML + env
+│   ├── errors.py           # user-facing errors: what went wrong, how to fix it
 │   ├── models.py           # Query, Hit, Document, Citation, Report
 │   ├── http.py             # PoliteClient: robots, rate limit, retries, cache
 │   ├── extract.py          # HTML → text (trafilatura), PDF → text (pypdfium2)

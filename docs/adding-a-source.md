@@ -1,7 +1,7 @@
 # Adding a source
 
 !!! note "Opens in M2"
-    The base class and HTTP client this guide relies on arrive in M1 and M2, so you can't build a source yet. You can [propose one](https://github.com/onatsheh/kuebiko-archives/issues/new?template=new-source.yml) today. The example shows the planned interface, and names may change until M2.
+    The HTTP client is ready, but the base class this guide relies on arrives in M2, so you can't build a source yet. You can [propose one](https://github.com/onatsheh/kuebiko-archives/issues/new?template=new-source.yml) today. The example shows the planned interface, and names may change until M2.
 
 A source searches one archive and returns results in Kuebiko's shared format. Each one needs a source file, recorded responses, tests, and a row in the docs. No other code changes.
 

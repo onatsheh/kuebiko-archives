@@ -22,6 +22,8 @@
 
 ## Access rules
 
-- For web pages, Kuebiko follows robots.txt. If robots.txt returns 404, the host has no rules. If it returns 403 or a server error, Kuebiko fetches no web page from that host.
+- For web pages, Kuebiko follows robots.txt. If robots.txt returns 404, the host has no rules. If it returns 403 or a server error, or can't be reached, Kuebiko fetches no web page from that host.
+- Kuebiko waits at least one second between requests to a host, or longer if its robots.txt asks for that.
 - For documented official API endpoints, Kuebiko follows the provider's API terms and rate limits instead. Each source lists its exact endpoints in code, and nothing else is exempt.
+- Kuebiko does not open web pages on private networks. A declared API endpoint may be local, so you can run SearXNG on your own computer.
 - Kuebiko never bypasses a login, paywall or CAPTCHA. A paid service is used only through an API key you already have.
