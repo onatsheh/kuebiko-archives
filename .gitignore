@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+.venv/
+dist/
+
+# Tool caches and reports
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Docs build
+site/
+
+# Local settings and secrets
+.env
+.claude/settings.local.json
