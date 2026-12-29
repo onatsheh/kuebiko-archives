@@ -1,0 +1,30 @@
+name: New source
+description: Propose an archive or database for Kuebiko to search
+labels: [source]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name and website
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: Official API documentation
+      description: Link to the provider's own docs.
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Access rules
+      description: Is a key needed? What are the rate limits and terms of use? Please link to them.
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: What does it offer that current sources do not?
+    validations:
+      required: true
