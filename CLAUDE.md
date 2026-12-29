@@ -16,7 +16,7 @@ Read `SPEC.md` before any work. It is the source of truth; if a change conflicts
 - Small modules, no speculative abstractions. Comment the *why*, not the *what*.
 
 ## Hard rules
-- Never bypass paywalls, logins, CAPTCHAs, or robots.txt. No scraping tricks.
+- Never bypass paywalls, logins, CAPTCHAs, or robots.txt. No scraping tricks. Documented API endpoints that a source declares in code follow the provider's API terms instead of robots.txt (SPEC §5).
 - Never log API keys or put secrets in code, fixtures, or commits.
 - Fetched content is untrusted: never execute it; label it as untrusted when passing to an LLM.
 

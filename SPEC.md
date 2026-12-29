@@ -50,11 +50,13 @@ kuebiko-archives/
 │   ├── config.py           # pydantic-settings; TOML + env
 │   ├── models.py           # Query, Hit, Document, Citation, Report
 │   ├── http.py             # PoliteClient: robots, rate limit, retries, cache
-│   ├── extract.py          # HTML → text (trafilatura), PDF → text (pymupdf)
+│   ├── extract.py          # HTML → text (trafilatura), PDF → text (pypdfium2)
 │   ├── library.py          # SQLite store, FTS5, embeddings, dedupe
 │   ├── planner.py          # query → sub-queries per source
 │   ├── synth.py            # documents → cited report
 │   ├── llm.py              # provider interface: Anthropic, Ollama, none
+│   ├── unpaywall.py        # DOI → legal open-access copy (resolver, not a Source)
+│   ├── evaluate.py         # golden-question eval behind `kuebiko eval`
 │   └── sources/
 │       ├── base.py         # Source protocol + registry
 │       ├── wayback.py
@@ -73,6 +75,9 @@ kuebiko-archives/
 │   ├── fixtures/           # recorded HTTP responses — tests never hit the network
 │   ├── unit/
 │   └── integration/        # marked @pytest.mark.live, opt-in only
+├── evals/
+│   ├── questions.yaml      # golden research questions (§10)
+│   └── results/            # one JSON file per run
 ├── docs/                   # mkdocs-material site
 ├── .github/
 │   ├── workflows/ci.yml    # lint, typecheck, test on 3.12/3.13
@@ -129,6 +134,7 @@ class Source(Protocol):
     name: ClassVar[str]
     description: ClassVar[str]
     requires_key: ClassVar[bool]
+    api_endpoints: ClassVar[tuple[str, ...]]  # exact documented API URLs; see §5
 
     async def search(self, query: Query) -> list[Hit]: ...
     async def fetch(self, hit: Hit) -> Document: ...   # default: PoliteClient + extract
@@ -144,17 +150,22 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 |---|---|---|
 | Wayback Machine (CDX + availability API) | Historical/deleted page captures | No |
 | Common Crawl (index API) | Billions of crawled pages, by URL pattern | No |
-| OpenAlex | 250M+ scholarly works, open-access links | No (email for polite pool) |
+| OpenAlex | 250M+ scholarly works, open-access links | Optional (free; raises the daily budget, needed for paging past page 1) |
 | arXiv | Preprints, full PDFs | No |
 | Semantic Scholar | Papers, citations, abstracts | Optional |
 | Wikipedia (REST + search) | Encyclopedic grounding | No |
 | SearXNG (self-hosted) | Live web metasearch | No |
-| SEC EDGAR (full-text search) | Company filings | No (UA required) |
+| SEC EDGAR (full-text search) | Company filings | No (UA with contact email required) |
 | GDELT DOC 2.0 | Global news coverage | No |
 | Open Library / Internet Archive texts | Books, scanned texts | No |
 | CourtListener | Court opinions, dockets | Optional |
 | Hacker News (Algolia) | Technical discussion | No |
-| Unpaywall | Legal open-access copy of any DOI | No (email) |
+
+**DOI resolver (not a search source):** Unpaywall finds a legal open-access copy of a DOI that another source returned. It needs an email, not a key, and has no `search`.
+
+**Out of v1:** CORE.
+
+**SEC EDGAR access:** SEC rejects clients whose User-Agent has no contact email. The EDGAR source follows SEC's published access rules and refuses to run, with a clear message, when no contact email is configured.
 
 **Bring your own subscription:** sources may accept an optional API key the user already holds for a paid service (config/env only). No source ever handles card details, logins or account creation.
 
@@ -163,7 +174,9 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 ## 5. Politeness and safety (non-negotiable)
 
 - `PoliteClient` wraps `httpx.AsyncClient`:
-  - robots.txt checked and cached per host; disallowed paths are skipped, never fetched.
+  - robots.txt checked and cached per host for web pages; disallowed paths are skipped, never fetched.
+  - If robots.txt itself returns 404, the host has no rules. If it returns 403 or 5xx, no web page on that host is fetched.
+  - Documented official API endpoints follow the provider's published API terms and rate limits instead of robots.txt. Each source declares its exact endpoints in code (`api_endpoints`); nothing outside them is exempt.
   - Token-bucket rate limit per host (default 1 req/s, overridable per source to match published API limits).
   - Retries with exponential backoff + jitter on 429/5xx; honours `Retry-After`.
   - User-Agent: `KuebikoArchives/<version> (+<repo url>; <contact email from config>)`.
@@ -205,6 +218,7 @@ kuebiko library  list|show ID|search "terms"|export PROJECT
 kuebiko sources              # table of sources, status, key requirements
 kuebiko serve-mcp            # start the MCP server (stdio)
 kuebiko doctor               # config, connectivity, keys, cache health
+kuebiko eval                 # run the golden questions and score them (§10)
 ```
 Rich output by default, `--json` everywhere for scripting.
 
@@ -229,6 +243,7 @@ Rich output by default, `--json` everywhere for scripting.
 
 `evals/questions.yaml` holds 10 golden research questions across domains (history of a deleted website, a scientific claim, a company's filings, a court case, a news event). `kuebiko eval` runs them and scores:
 - **Citation validity:** every `[n]` resolves to a stored document and its quote appears in that document's text (must be 100%).
+  This proves that the quoted text exists in the source. It does not prove that the quote supports the claim; the docs must say so.
 - **Source diversity:** distinct sources used per report.
 - **Latency and request count** per question.
 
@@ -243,6 +258,6 @@ Results are written to `evals/results/<date>.json` so quality regressions are vi
 | M2 | First 5 sources: Wayback, OpenAlex, arXiv, Wikipedia, SearXNG | Each has fixtures + tests; `kuebiko search` works |
 | M3 | Planner + Synth + `kuebiko research` | End-to-end report with resolvable citations; `kuebiko eval` passes at 100% citation validity |
 | M4 | MCP server | Works in Claude Code via `claude mcp add`; tools tested |
-| M5 | Remaining 7 sources | Same bar as M2 |
+| M5 | Remaining 7 sources, plus the Unpaywall DOI resolver | Same bar as M2 |
 | M6 | Embeddings, projects, export | Optional semantic search works offline |
 | M7 | Polish + v0.1.0 release | Docs site live, PyPI release, demo in README |
