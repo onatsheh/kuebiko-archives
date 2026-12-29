@@ -83,3 +83,13 @@ class FetchedPage(_Model):
     url: str
     content_type: str
     body: bytes = Field(repr=False)
+
+
+class LibraryMatch(_Model):
+    """The best passage of one stored document for a search."""
+
+    doc_id: str
+    title: str
+    url: HttpUrl
+    snippet: str
+    score: float
