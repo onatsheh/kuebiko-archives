@@ -25,7 +25,7 @@ uv run kuebiko --version
 ## How it will work
 
 ```mermaid
-flowchart LR
+flowchart TD
     Q[Question] --> P["Planner<br/>(LLM, optional)"]
     P --> F[Parallel fan-out]
     F --> S[Sources]
