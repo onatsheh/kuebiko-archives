@@ -12,6 +12,10 @@ class ConfigError(KuebikoError):
 class FetchError(KuebikoError):
     """A page or API could not be fetched."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
 
 class BlockedError(FetchError):
     """Kuebiko's own rules forbid this request."""

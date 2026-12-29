@@ -5,7 +5,7 @@ from hashlib import sha256
 from typing import Self
 from urllib.parse import urlsplit
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl, SecretStr
 
 
 class _Model(BaseModel):
@@ -68,3 +68,18 @@ def canonical_url(url: HttpUrl) -> str:
 def _is_tracking(parameter: str) -> bool:
     name = parameter.partition("=")[0].lower()
     return name.startswith("utm_") or name in {"gclid", "fbclid"}
+
+
+class ApiAccess(_Model):
+    """A source's documented API: the exact URLs it may call and how."""
+
+    endpoints: tuple[str, ...]
+    requests_per_second: float | None = Field(default=None, gt=0)
+    secret_params: dict[str, SecretStr] = {}
+    secret_headers: dict[str, SecretStr] = {}
+
+
+class FetchedPage(_Model):
+    url: str
+    content_type: str
+    body: bytes = Field(repr=False)
