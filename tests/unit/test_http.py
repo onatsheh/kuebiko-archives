@@ -178,17 +178,21 @@ async def test_robots_rules(
 
 
 @pytest.mark.parametrize(
-    "answer",
-    [httpx.Response(403), httpx.Response(503), httpx.ConnectError("down")],
+    ("answer", "reason"),
+    [
+        (httpx.Response(403), "HTTP status 403"),
+        (httpx.Response(503), "HTTP status 503 after 4 attempts"),
+        (httpx.ConnectError("down"), "could not be reached"),
+    ],
     ids=["403", "503", "unreachable"],
 )
 async def test_nothing_is_fetched_when_robots_cannot_be_read(
-    web: Web, client: PoliteClient, answer: httpx.Response | Exception
+    web: Web, client: PoliteClient, answer: httpx.Response | Exception, reason: str
 ) -> None:
     web.robots["example.org"] = answer
     route = web.page("example.org", "/a")
 
-    with pytest.raises(BlockedError, match=r"did not let Kuebiko read its robots\.txt"):
+    with pytest.raises(BlockedError, match=rf"robots\.txt could not be read.*{reason}"):
         await client.get("https://example.org/a")
 
     assert not route.called
@@ -439,8 +443,9 @@ async def test_retries_stop_after_four_attempts(web: Web, client: PoliteClient) 
 async def test_unknown_host_is_a_clear_error(web: Web, client: PoliteClient) -> None:
     api = ApiAccess(endpoints=("https://missing.test/",))
 
-    with pytest.raises(FetchError, match=r"missing\.test could not be reached"):
-        await client.get("https://missing.test/", api=api)
+    for access in (api, None):
+        with pytest.raises(FetchError, match=r"missing\.test could not be reached"):
+            await client.get("https://missing.test/", api=access)
 
 
 @pytest.mark.parametrize("as_date", [False, True], ids=["seconds", "date"])

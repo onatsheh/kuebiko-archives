@@ -69,7 +69,7 @@ class PoliteClient:
 
     def __init__(self, settings: Settings) -> None:
         self._interval = 1 / settings.requests_per_second
-        self._robots: dict[str, Protego | None] = {}
+        self._robots: dict[str, Protego | str] = {}
         self._robots_locks: defaultdict[str, Lock] = defaultdict(Lock)
         self._live = AsyncSqliteStorage(
             database_path=settings.cache_dir / "live.db", default_ttl=settings.cache_hours * 3600
@@ -168,10 +168,9 @@ class PoliteClient:
             if origin not in self._robots:
                 self._robots[origin] = await self._load_robots(f"{origin}/robots.txt")
         rules = self._robots[origin]
-        if rules is None:
+        if isinstance(rules, str):
             raise BlockedError(
-                f"{url.host} did not let Kuebiko read its robots.txt, so {url} was not fetched. "
-                "Try again later, or open the page in your browser."
+                f"{url} was not fetched, because the site's robots.txt could not be read. {rules}"
             )
         if not rules.can_fetch(str(url), ROBOT_NAME):
             raise BlockedError(
@@ -180,8 +179,8 @@ class PoliteClient:
             )
         return max(self._interval, float(rules.crawl_delay(ROBOT_NAME) or 0))
 
-    async def _load_robots(self, url: str) -> Protego | None:
-        """Return the host's rules, or None when they can't be read and nothing may be fetched."""
+    async def _load_robots(self, url: str) -> Protego | str:
+        """Return the host's rules, or the reason they can't be read and nothing may be fetched."""
 
         async def route(_: httpx.URL) -> _Route:
             return _Route(self._interval, any_type=True)
@@ -190,12 +189,12 @@ class PoliteClient:
             _, response = await self._follow(httpx.URL(url), route)
         except BlockedError:
             raise
-        except FetchError:
-            return None
+        except FetchError as error:
+            return str(error)
         if response.status_code == httpx.codes.NOT_FOUND:
             return Protego.parse("")
         if not response.is_success:
-            return None
+            return f"{url} answered with HTTP status {response.status_code}."
         return Protego.parse(response.content.decode("utf-8-sig", "replace"))
 
 
