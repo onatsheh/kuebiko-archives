@@ -114,6 +114,7 @@ class Hit(BaseModel):
     snippet: str | None
     published: datetime | None
     archived_at: datetime | None  # for Wayback / Common Crawl captures
+    language: str | None        # Wikipedia language code, e.g. "ja"
     doi: str | None
     score: float | None
 
@@ -153,18 +154,22 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 
 | Source | What it gives | Key? |
 |---|---|---|
-| Wayback Machine (CDX + availability API) | Historical/deleted page captures | No |
+| Wayback Machine (CDX API) | Historical/deleted page captures, by web address | No |
 | Common Crawl (index API) | Billions of crawled pages, by URL pattern | No |
-| OpenAlex | 250M+ scholarly works, open-access links | Optional (free; raises the daily budget, needed for paging past page 1) |
+| OpenAlex | 250M+ scholarly works, open-access links | Optional (free; raises the daily budget from about 100 searches per network to about 1,000) |
 | arXiv | Preprints, full PDFs | No |
 | Semantic Scholar | Papers, citations, abstracts | Optional |
-| Wikipedia (REST + search) | Encyclopedic grounding | No |
+| Wikipedia (search API, any language) | Encyclopedic grounding | No |
 | SearXNG (self-hosted) | Live web metasearch | No |
 | SEC EDGAR (full-text search) | Company filings | No (UA with contact email required) |
 | GDELT DOC 2.0 | Global news coverage | No |
 | Open Library / Internet Archive texts | Books, scanned texts | No |
 | CourtListener | Court opinions, dockets | Optional |
 | Hacker News (Algolia) | Technical discussion | No |
+
+**Wikipedia languages:** `wikipedia_langs` lists the language codes to search (default `["en"]`), and `--wiki-lang` replaces it for one search. Each result carries its language code.
+
+**Skipped sources:** a source that can't help with a search, such as Wayback given words instead of an address, is skipped with a reason. A source that fails never hides the results of the others.
 
 **DOI resolver (not a search source):** Unpaywall finds a legal open-access copy of a DOI that another source returned. It needs an email, not a key, and has no `search`.
 
@@ -182,13 +187,13 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
   - robots.txt checked and cached per host for web pages; disallowed paths are skipped, never fetched.
   - If robots.txt itself returns 404, the host has no rules. If it returns 403 or 5xx, or can't be reached, no web page on that host is fetched.
   - robots.txt is parsed with `protego`, which supports wildcards and longest-match rules. A `Crawl-delay` slower than our own limit is honoured for web pages.
-  - Documented official API endpoints follow the provider's published API terms and rate limits instead of robots.txt. Each source declares its exact endpoints in code (`api_endpoints`); nothing outside them is exempt.
+  - Documented official API endpoints follow the provider's published API terms and rate limits instead of robots.txt. Each source declares its exact endpoints in code (`api_endpoints`); nothing outside them is exempt. Two sources complete a fixed pattern from settings: SearXNG uses `<searxng_url>/search`, and Wikipedia uses `https://<code>.wikipedia.org/w/api.php` for the chosen language codes, which may contain only letters and hyphens.
   - Token-bucket rate limit per host (default 1 req/s, overridable per source to match published API limits).
   - Retries with exponential backoff + jitter on 429/5xx and connection errors, up to 4 attempts; honours `Retry-After` up to 60 seconds, then fails with a clear error.
   - Web pages at private network addresses are refused, including after a redirect. The client connects to the exact IP address it checked. Declared API endpoints are allowed, so a self-hosted SearXNG works.
   - User-Agent: `KuebikoArchives/<version> (+<repo url>; <contact email from config>)`.
   - On-disk HTTP cache (`hishel`) so repeated research doesn't re-hit archives. Live pages and API responses are reused for 24 hours (configurable), whatever the site's caching headers say. Archive captures at a fixed timestamp are kept permanently.
-- No credential handling beyond optional API keys read from env / config. Keys are never logged and never written to the cache.
+- No credential handling beyond optional API keys read from env / config, in one `[api_keys]` table keyed by source name. Keys are never logged and never written to the cache.
 - Downloaded content is untrusted: no execution, size caps on bodies (default 25 MB), content-type allowlist.
 - Content passed to the LLM is wrapped and labelled as untrusted source material (prompt-injection hygiene).
 
@@ -198,7 +203,7 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 
 - SQLite at `~/.kuebiko/library.db` (path configurable).
 - Tables: `documents`, `hits`, `projects`, `project_documents`, `chunks`.
-- FTS5 virtual table over chunks for keyword search.
+- FTS5 virtual table over chunks for keyword search. Chinese and Japanese text has no spaces between words, so each of its characters is indexed as a word.
 - Embeddings: optional, `sqlite-vec` + a local model (`fastembed`) — off by default, enabled in config.
 - Dedupe on canonical URL + capture timestamp + text hash. Every distinct version of a page is kept.
 - `projects` group documents per research question so libraries stay organised.
@@ -219,7 +224,7 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 ### CLI
 ```
 kuebiko research "question" [--sources openalex,wayback] [--since 2015] [--project NAME] [--out report.md]
-kuebiko search   "query"    [--source arxiv] [--limit 20] [--json]
+kuebiko search   "query"    [--source arxiv] [--wiki-lang ja] [--limit 20] [--json]
 kuebiko wayback  URL        [--at 2019-06-01] [--list]
 kuebiko library  list|show ID|search "terms"|export PROJECT
 kuebiko sources              # table of sources, status, key requirements
