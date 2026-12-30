@@ -1,7 +1,8 @@
+import time
 from datetime import UTC, date, datetime
 
 import pytest
-from fakes import Web, recorded, sent
+from fakes import Clock, Web, recorded, sent
 
 from kuebiko.config import Settings
 from kuebiko.errors import FetchError, SkippedError
@@ -116,3 +117,32 @@ async def test_a_redirect_to_the_live_web_is_not_a_capture(web: Web, source: Way
 
     with pytest.raises(FetchError, match="live web"):
         await source.fetch(hit)
+
+
+async def test_a_capture_is_kept_permanently(
+    web: Web, source: Wayback, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    web.page(HOST, CDX, **recorded("wayback/closest.json"))
+    capture = web.page(
+        HOST, "/web/20100601233314id_/http://example.com/", text="<html><p>Old.</p></html>"
+    )
+    hit = await source.closest("example.com", date(2010, 6, 1))
+    assert hit is not None
+
+    await source.fetch(hit)
+    later = time.time() + 25 * 3600
+    monkeypatch.setattr(time, "time", lambda: later)
+    await source.fetch(hit)
+
+    assert capture.call_count == 1
+
+
+async def test_requests_are_two_and_a_half_seconds_apart(
+    web: Web, clock: Clock, source: Wayback
+) -> None:
+    web.page(HOST, CDX, text="[]", headers={"content-type": "application/json"})
+
+    await source.search(Query(text="a.test"))
+    await source.search(Query(text="b.test"))
+
+    assert clock.sleeps == [pytest.approx(2.5)]
