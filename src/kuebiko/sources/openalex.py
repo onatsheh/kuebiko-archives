@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, HttpUrl
 
 from kuebiko.models import Hit, Query
-from kuebiko.sources.base import BaseSource, plain_text, register
+from kuebiko.sources.base import BaseSource, make_hits, plain_text, register
 
 MAX_RESULTS = 200
 
@@ -49,7 +49,7 @@ class OpenAlex(BaseSource):
         ]
         if dates:
             params["filter"] = ",".join(dates)
-        return [_hit(work) for work in self._parse(_Answer, await self._call(params)).results]
+        return make_hits(_hit, self._parse(_Answer, await self._call(params)).results)
 
 
 def _hit(work: _Work) -> Hit:

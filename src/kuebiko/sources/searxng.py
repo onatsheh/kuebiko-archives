@@ -8,7 +8,7 @@ from kuebiko.config import Settings
 from kuebiko.errors import FetchError
 from kuebiko.http import PoliteClient
 from kuebiko.models import Hit, Query
-from kuebiko.sources.base import BaseSource, register
+from kuebiko.sources.base import BaseSource, make_hits, register
 
 
 class _Result(BaseModel):
@@ -45,17 +45,16 @@ class Searxng(BaseSource):
             raise FetchError(
                 "SearXNG refused to answer. Add json to search.formats in its settings.yml.", 403
             ) from None
-        hits = [
-            Hit(
-                source=self.name,
-                url=HttpUrl(result.url),
-                title=result.title or result.url,
-                snippet=result.content or None,
-                published=result.publishedDate,
-                score=result.score,
-            )
-            for result in self._parse(_Answer, body).results
-            # Some engines return facts or magnet links instead of web pages.
-            if result.url and result.url.startswith(("http://", "https://"))
-        ]
-        return hits[: query.limit]
+        # Some engines return facts or magnet links instead of web pages. Those are left out.
+        return make_hits(_hit, self._parse(_Answer, body).results)[: query.limit]
+
+
+def _hit(result: _Result) -> Hit:
+    return Hit(
+        source=Searxng.name,
+        url=HttpUrl(result.url or ""),
+        title=result.title or result.url or "",
+        snippet=result.content or None,
+        published=result.publishedDate,
+        score=result.score,
+    )

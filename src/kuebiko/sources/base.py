@@ -3,7 +3,7 @@
 import re
 from abc import ABC, abstractmethod
 from asyncio import gather, timeout
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from html import unescape
 from itertools import zip_longest
@@ -123,6 +123,17 @@ def take_turns(lists: Iterable[Sequence[Hit]]) -> list[Hit]:
     Scores from different services can't be compared, so they are not used here.
     """
     return [hit for turn in zip_longest(*lists) for hit in turn if hit is not None]
+
+
+def make_hits[T](make: Callable[[T], Hit], results: Iterable[T]) -> list[Hit]:
+    """Convert results, leaving out any with a broken link instead of losing them all."""
+    hits = []
+    for result in results:
+        try:
+            hits.append(make(result))
+        except ValidationError:
+            continue
+    return hits
 
 
 def plain_text(html: str) -> str:

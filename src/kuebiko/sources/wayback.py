@@ -7,7 +7,7 @@ from pydantic import HttpUrl
 
 from kuebiko.errors import FetchError, SkippedError
 from kuebiko.models import Document, Hit, Query
-from kuebiko.sources.base import BaseSource, register, to_document
+from kuebiko.sources.base import UNREADABLE, BaseSource, register, to_document
 
 ADDRESS = re.compile(r"(https?://)?([\w-]+\.)+[^\W\d_]{2,}(:\d+)?([/?#]\S*)?", re.IGNORECASE)
 CAPTURE = re.compile(r"https://web\.archive\.org/web/(\d{14})id_/")
@@ -49,9 +49,12 @@ class Wayback(BaseSource):
 
     async def _captures(self, address: str, params: dict[str, str]) -> list[Hit]:
         address = address.strip()
-        if not ADDRESS.fullmatch(address):
-            raise SkippedError("it needs a web address such as example.com, not words.")
-        url = HttpUrl(address if "://" in address else f"http://{address}")
+        try:
+            if not ADDRESS.fullmatch(address):
+                raise ValueError
+            url = HttpUrl(address if "://" in address else f"http://{address}")
+        except ValueError:
+            raise SkippedError("it needs a web address such as example.com, not words.") from None
         body = await self._call(
             {
                 "url": str(url),
@@ -63,10 +66,13 @@ class Wayback(BaseSource):
         )
         rows = self._parse(list[tuple[str]], body)
         # Keep the address as typed: archived ones can contain other people's logins.
-        return [
-            Hit(source=self.name, url=url, title=address, archived_at=_time(stamp))
-            for (stamp,) in rows[1:]
-        ]
+        try:
+            return [
+                Hit(source=self.name, url=url, title=address, archived_at=_time(stamp))
+                for (stamp,) in rows[1:]
+            ]
+        except ValueError:
+            raise FetchError(f"{self.name} {UNREADABLE}") from None
 
 
 def capture_link(hit: Hit) -> str:
