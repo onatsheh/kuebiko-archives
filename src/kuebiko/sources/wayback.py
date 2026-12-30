@@ -69,5 +69,10 @@ class Wayback(BaseSource):
         ]
 
 
+def capture_link(hit: Hit) -> str:
+    """The address where a reader can open a capture in a browser."""
+    return f"https://web.archive.org/web/{hit.archived_at:%Y%m%d%H%M%S}/{hit.url}"
+
+
 def _time(stamp: str) -> datetime:
     return datetime.strptime(stamp, "%Y%m%d%H%M%S").replace(tzinfo=UTC)

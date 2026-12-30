@@ -71,3 +71,11 @@ def test_plain_text_uses_the_declared_charset() -> None:
 def test_unusable_content_is_a_clear_error(body: bytes, content_type: str, message: str) -> None:
     with pytest.raises(ExtractionError, match=message):
         extract_text(body, content_type)
+
+
+def test_the_html_reader_logs_nothing_of_its_own(caplog: pytest.LogCaptureFixture) -> None:
+    """Its messages would reach the user's terminal beside Kuebiko's own error."""
+    with pytest.raises(ExtractionError):
+        extract_text(b"<p></p>", "text/html")
+
+    assert caplog.records == []

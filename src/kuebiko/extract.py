@@ -1,5 +1,6 @@
 """Turn a downloaded page or file into plain text."""
 
+import logging
 import warnings
 from email.message import Message
 
@@ -11,6 +12,9 @@ with warnings.catch_warnings():
     # Its download code, which Kuebiko never uses, warns that a proxy package is missing.
     warnings.filterwarnings("ignore", message="SOCKS support")
     import trafilatura
+
+# Every failure becomes an ExtractionError, so its own messages would only repeat it.
+logging.getLogger("trafilatura").setLevel(logging.CRITICAL + 1)
 
 _PLAIN_TYPES = frozenset(
     {

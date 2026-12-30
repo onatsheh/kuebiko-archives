@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 from tomllib import TOMLDecodeError
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, Field, HttpUrl, SecretStr, ValidationError
 from pydantic_settings import (
@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     requests_per_second: float = Field(default=1, gt=0)
     max_body_bytes: int = Field(default=25_000_000, gt=0)
     cache_hours: float = Field(default=24, gt=0)
+    log_level: Literal["debug", "info", "warning", "error"] = "warning"
     api_keys: dict[str, SecretStr] = {}
     searxng_url: HttpUrl | None = None
     wikipedia_langs: tuple[LanguageCode, ...] = Field(default=("en",), min_length=1)
