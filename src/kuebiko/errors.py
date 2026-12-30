@@ -27,3 +27,7 @@ class ExtractionError(KuebikoError):
 
 class LibraryError(KuebikoError):
     """The local library cannot be used."""
+
+
+class SkippedError(KuebikoError):
+    """A source can't help with this search. The message completes "skipped, ..."."""

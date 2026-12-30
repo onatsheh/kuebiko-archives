@@ -26,6 +26,7 @@ class Hit(_Model):
     snippet: str | None = None
     published: datetime | None = None
     archived_at: AwareDatetime | None = None
+    language: str | None = None
     doi: str | None = None
     score: float | None = None
 
@@ -50,6 +51,13 @@ class Document(_Model):
             content_type=content_type,
             fetched_at=fetched_at,
         )
+
+
+class SearchResults(_Model):
+    """Merged hits, and what went wrong in each source that gave none."""
+
+    hits: list[Hit]
+    problems: dict[str, str]
 
 
 class Citation(_Model):
