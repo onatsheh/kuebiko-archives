@@ -168,3 +168,45 @@ def test_file_that_is_not_a_library_is_refused(tmp_path: Path) -> None:
     with pytest.raises(LibraryError, match=r"notes\.txt"):
         Library(path)
     assert path.read_text().startswith("just some notes")
+
+
+CHINESE = "京都大学的研究人员发现了新的材料。"
+JAPANESE = "佐々木氏はスーパーコンピューターで材料を研究した。"
+
+
+@pytest.mark.parametrize(
+    ("query", "found"),
+    [
+        ("研究", {CHINESE, JAPANESE}),
+        ("京都大学", {CHINESE}),
+        ("佐々木", {JAPANESE}),
+        ("コンピューター", {JAPANESE}),
+        ("材料 研究", {CHINESE, JAPANESE}),
+        ("京大", set()),  # Both characters are there, but not next to each other.
+    ],
+)
+def test_chinese_and_japanese_words_are_found(
+    library: Library, query: str, found: set[str]
+) -> None:
+    for text in (CHINESE, JAPANESE):
+        library.add(make_document(text))
+
+    assert {match.snippet for match in library.search(query)} == found
+
+
+def test_chinese_words_are_found_beside_english(library: Library) -> None:
+    text = "Kyoto大学 studies 材料science."
+    library.add(make_document(text))
+
+    for query in ("Kyoto", "大学", "材料", "science", "Kyoto大学"):
+        assert [match.snippet for match in library.search(query)] == [text]
+
+
+def test_long_chinese_text_has_a_clean_snippet(library: Library) -> None:
+    text = "天地玄黄宇宙洪荒" * 30 + "研究" + "日月盈昃辰宿列张" * 30
+    library.add(make_document(text))
+
+    [match] = library.search("研究")
+
+    assert "研究" in match.snippet
+    assert match.snippet.strip("…") in text
