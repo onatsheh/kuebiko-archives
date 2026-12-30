@@ -132,12 +132,13 @@ class Citation(BaseModel):
 
 ```python
 # sources/base.py
-class Source(Protocol):
+class BaseSource(ABC):
     name: ClassVar[str]
     description: ClassVar[str]
-    requires_key: ClassVar[bool]
-    api_endpoints: ClassVar[tuple[str, ...]]  # exact documented API URLs; see §5
+    requires_key: ClassVar[bool] = False
+    api_endpoints: tuple[str, ...]  # exact documented API URLs; see §5
 
+    @abstractmethod
     async def search(self, query: Query) -> list[Hit]: ...
     async def fetch(self, hit: Hit) -> Document: ...   # default: PoliteClient + extract
 ```

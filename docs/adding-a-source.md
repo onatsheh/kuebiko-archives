@@ -1,8 +1,5 @@
 # Adding a source
 
-!!! note "Opens in M2"
-    The HTTP client is ready, but the base class this guide relies on arrives in M2, so you can't build a source yet. You can [propose one](https://github.com/onatsheh/kuebiko-archives/issues/new?template=new-source.yml) today. The example shows the planned interface, and names may change until M2.
-
 A source searches one archive and returns results in Kuebiko's shared format. Each one needs a source file, recorded responses, tests, and a row in the docs. No other code changes.
 
 ## Before you start
@@ -20,20 +17,52 @@ If access would mean getting around a login, paywall or CAPTCHA, the source can'
 Create `src/kuebiko/sources/<name>.py`:
 
 ```python
+from pydantic import BaseModel, HttpUrl
+
+from kuebiko.models import Hit, Query
+from kuebiko.sources.base import BaseSource, register
+
+
+class _Article(BaseModel):
+    url: HttpUrl
+    title: str
+    summary: str | None = None
+
+
+class _Answer(BaseModel):
+    articles: list[_Article]
+
+
 @register
 class ExampleArchive(BaseSource):
     name = "example"
-    description = "Digitised newspapers from the Example Archive."
-    requires_key = False
+    description = "Digitised newspapers"
     api_endpoints = ("https://api.example.org/v1/search",)
 
     async def search(self, query: Query) -> list[Hit]:
-        """Call the API through the shared client and map each result to a Hit."""
+        body = await self._call({"q": query.text, "limit": str(query.limit)})
+        return [
+            Hit(source=self.name, url=article.url, title=article.title, snippet=article.summary)
+            for article in self._parse(_Answer, body).articles
+        ]
 ```
 
+Kuebiko finds the file by itself. The base class does the rest:
+
 - `api_endpoints` lists the exact documented API URLs you call. Only these follow the provider's API terms instead of robots.txt, so never list a general web address.
-- Make every request through the shared `PoliteClient`. Never create an `httpx` client yourself.
-- `fetch` has a default that downloads a result and extracts its text. Override it only if the archive needs something different.
+- `_call` requests the first endpoint through the shared `PoliteClient`. Never create an `httpx` client yourself.
+- `_parse` checks the JSON against your model and reports a clear error if it doesn't fit.
+- `fetch` downloads a result and extracts its text. Override it only if the archive needs something different.
+
+Set these only if the archive needs them:
+
+| Attribute | When to set it |
+|---|---|
+| `requests_per_second` | The API publishes its own rate limit |
+| `key_param` | The API takes a key in this URL parameter. The user puts the key under `[api_keys]` with your source's name |
+| `requires_key` | The API doesn't work without a key |
+
+If the source can't help with a search, raise `SkippedError` with the reason.
 
 ## 2. Record responses
 
