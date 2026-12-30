@@ -239,7 +239,7 @@ class _Network(httpx.AsyncBaseTransport):
                     f"{host} asked Kuebiko to wait {delay:.0f} seconds. Try again later.", status
                 )
             if attempt < ATTEMPTS - 1:
-                log.warning("retrying", host=host, problem=problem, seconds=round(delay, 1))
+                log.info("retrying", host=host, problem=problem, seconds=round(delay, 1))
                 await sleep(delay)
         raise FetchError(
             f"{host} {problem} after {ATTEMPTS} attempts. "

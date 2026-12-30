@@ -277,10 +277,10 @@ def test_log_level_setting_and_retries(
 ) -> None:
     web.page("export.arxiv.org", "/api/query", status_code=503)
 
-    warned = run("search", "x", "--source", "arxiv")
-    monkeypatch.setenv("KUEBIKO_LOG_LEVEL", "error")
-    silenced = run("search", "x", "--source", "arxiv")
+    quiet = run("search", "x", "--source", "arxiv")
+    monkeypatch.setenv("KUEBIKO_LOG_LEVEL", "info")
+    loud = run("search", "x", "--source", "arxiv")
 
-    assert "retrying" in warned.stderr
-    assert "retrying" not in silenced.stderr
-    assert "arxiv: export.arxiv.org answered with HTTP status 503" in silenced.stderr
+    assert quiet.stderr.startswith("arxiv: export.arxiv.org answered with HTTP status 503")
+    assert quiet.stderr.count("\n") == 1
+    assert "retrying" in loud.stderr
