@@ -2,12 +2,12 @@ from datetime import UTC, date, datetime
 
 import pytest
 from fakes import FIXTURES, Clock, Web, recorded, sent
-from kuebiko.sources.arxiv import Arxiv
 
 from kuebiko.config import Settings
 from kuebiko.errors import SkippedError
 from kuebiko.http import PoliteClient
 from kuebiko.models import Query
+from kuebiko.sources.arxiv import Arxiv
 
 HOST, PATH = "export.arxiv.org", "/api/query"
 

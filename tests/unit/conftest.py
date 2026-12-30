@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 import respx
+import structlog
 from fakes import Clock, Web
 
 from kuebiko.config import Settings
@@ -48,3 +49,10 @@ def settings(tmp_path: Path) -> Settings:
 async def client(web: Web, clock: Clock, settings: Settings) -> AsyncIterator[PoliteClient]:
     async with PoliteClient(settings) as client:
         yield client
+
+
+@pytest.fixture(autouse=True)
+def fresh_logging() -> Iterator[None]:
+    """A command points the logger at its own stderr, which is closed when the command ends."""
+    yield
+    structlog.reset_defaults()

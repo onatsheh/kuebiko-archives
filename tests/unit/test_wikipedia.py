@@ -1,12 +1,12 @@
 import httpx
 import pytest
 from fakes import Web, recorded, sent
-from kuebiko.sources.wikipedia import Wikipedia
 
 from kuebiko.config import Settings
 from kuebiko.errors import FetchError
 from kuebiko.http import PoliteClient
 from kuebiko.models import Query
+from kuebiko.sources.wikipedia import Wikipedia
 
 API = "/w/api.php"
 

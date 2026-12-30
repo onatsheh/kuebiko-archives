@@ -4,7 +4,6 @@ from datetime import datetime
 
 import pytest
 from fakes import Web, recorded, sent
-from kuebiko.sources.searxng import Searxng
 from pydantic import HttpUrl
 
 from kuebiko.config import Settings
@@ -12,6 +11,7 @@ from kuebiko.errors import FetchError
 from kuebiko.http import PoliteClient
 from kuebiko.models import Query
 from kuebiko.sources import search_all
+from kuebiko.sources.searxng import Searxng
 
 HOST = "127.0.0.1:8080"
 
