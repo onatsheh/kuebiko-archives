@@ -1,0 +1,117 @@
+{
+ "meta": {
+  "count": 339235
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2171746750",
+   "doi": "https://doi.org/10.1017/s1355770x15000091",
+   "display_name": "Did the Kyoto Protocol fail? An evaluation of the effect of the Kyoto Protocol on CO2emissions",
+   "publication_date": "2015-03-16",
+   "relevance_score": 263.8591,
+   "best_oa_location": {
+    "landing_page_url": "http://hdl.handle.net/10234/162739",
+    "pdf_url": null
+   },
+   "abstract_inverted_index": {
+    "In": [
+     0
+    ],
+    "this": [
+     1
+    ],
+    "paper,": [
+     2
+    ],
+    "we": [
+     3
+    ],
+    "empirically": [
+     4
+    ],
+    "investigate": [
+     5
+    ],
+    "the": [
+     6,
+     9
+    ],
+    "impact": [
+     7
+    ],
+    "of": [
+     8
+    ],
+    "Kyoto": [
+     10
+    ],
+    "Protocol": [
+     11
+    ],
+    "on": [
+     12
+    ],
+    "CO2emissions": [
+     13
+    ]
+   }
+  },
+  {
+   "id": "https://openalex.org/W4235523545",
+   "doi": "https://doi.org/10.1007/978-3-662-03925-0",
+   "display_name": "The Kyoto Protocol",
+   "publication_date": "1999-01-01",
+   "relevance_score": 296.2075,
+   "best_oa_location": null,
+   "abstract_inverted_index": null
+  },
+  {
+   "id": "https://openalex.org/W1565850046",
+   "doi": null,
+   "display_name": "The Kyoto Protocol: A Guide and Assessment",
+   "publication_date": "1999-07-01",
+   "relevance_score": 277.01456,
+   "best_oa_location": null,
+   "abstract_inverted_index": {
+    "Part": [
+     0,
+     6
+    ],
+    "I": [
+     1
+    ],
+    "The": [
+     2,
+     8
+    ],
+    "road": [
+     3
+    ],
+    "to": [
+     4
+    ],
+    "Kyoto.": [
+     5
+    ],
+    "II": [
+     7
+    ],
+    "key": [
+     9
+    ],
+    "debates": [
+     10
+    ],
+    "-": [
+     11
+    ],
+    "policies": [
+     12
+    ],
+    "and": [
+     13
+    ]
+   }
+  }
+ ]
+}

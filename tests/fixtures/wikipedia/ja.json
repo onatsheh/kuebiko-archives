@@ -1,0 +1,26 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "sroffset": 2,
+  "continue": "-||"
+ },
+ "query": {
+  "searchinfo": {
+   "totalhits": 672
+  },
+  "search": [
+   {
+    "ns": 0,
+    "title": "京都議定書",
+    "pageid": 58075,
+    "snippet": "<span class=\"searchmatch\">京都</span>国際会館で開かれた第3回気候変動枠組条約締約国会議（地球温暖化防止<span class=\"searchmatch\">京都</span>会議、COP3）で同月11日に採択された、気候変動枠組条約に関する<span class=\"searchmatch\">議定書</span>である。通称は、<span class=\"searchmatch\">京都</span><span class=\"searchmatch\">議定書</span>（きょうとぎていしょ、英: Kyoto Protocol）。以下、原則として<span class=\"searchmatch\">京都</span><span class=\"searchmatch\">議定書</span>の表記を用いる。"
+   },
+   {
+    "ns": 0,
+    "title": "モントリオール議定書",
+    "pageid": 213813,
+    "snippet": "貿易を規制することを目的とし、1987年にカナダで採択された<span class=\"searchmatch\">議定書</span>。 正式名は「オゾン層を破壊する物質に関するモントリオール<span class=\"searchmatch\">議定書</span>」。事務局はケニアのナイロビにある国連環境計画（UNEP）。 1987年に採択。1989年に発効。毎年、<span class=\"searchmatch\">議定書</span>の締約国会議が開かれ、1990年（ロンドン改正）、1992年"
+   }
+  ]
+ }
+}

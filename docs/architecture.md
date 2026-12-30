@@ -1,7 +1,7 @@
 # Architecture
 
 !!! note "Partly built"
-    PoliteClient, Extractor and Library exist and are tested. The other parts are planned, and no command uses them yet.
+    The PoliteClient, Extractor, Library and first five Sources work today. The Planner and Synthesizer are planned for M3.
 
 ```text
 question
@@ -28,6 +28,7 @@ The CLI and the MCP server are thin layers over this one pipeline.
 
 - **One way out to the network.** Sources never create their own HTTP client, so none can skip the politeness rules.
 - **Sources are independent.** Adding one does not change the rest of the code.
+- **Sources fail alone.** They run at the same time, and an error or a slow answer from one never hides the results of the others.
 - **API keys stay out of storage.** They are added after the cache, which writes URLs and headers to disk.
 - **Fetched content is untrusted.** It is never executed, its size and type are limited, and it is labelled as untrusted before an LLM sees it.
 - **Citations point to stored text.** If a page changes, the library keeps both versions, so you can always check an old quote.

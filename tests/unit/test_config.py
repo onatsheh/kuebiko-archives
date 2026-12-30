@@ -2,15 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from kuebiko.config import Settings, load_settings
+from kuebiko.config import load_settings
 from kuebiko.errors import ConfigError
-
-
-@pytest.fixture
-def config_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    path = tmp_path / "config.toml"
-    monkeypatch.setitem(Settings.model_config, "toml_file", path)
-    return path
 
 
 def test_defaults_without_a_config_file(config_file: Path) -> None:
@@ -59,3 +52,34 @@ def test_broken_toml_names_the_file(config_file: Path) -> None:
 
     with pytest.raises(ConfigError, match=r"config\.toml"):
         load_settings()
+
+
+def test_api_keys_come_from_the_file_or_the_environment(
+    config_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config_file.write_text('[api_keys]\nopenalex = "from-file"\nother = "kept"\n')
+    monkeypatch.setenv("KUEBIKO_API_KEYS__OPENALEX", "from-env")
+
+    settings = load_settings()
+
+    keys = {name: key.get_secret_value() for name, key in settings.api_keys.items()}
+    assert keys == {"openalex": "from-env", "other": "kept"}
+    assert "from-env" not in repr(settings)
+
+
+def test_wikipedia_languages_default_to_english() -> None:
+    assert load_settings().wikipedia_langs == ("en",)
+
+
+def test_an_override_replaces_the_setting(config_file: Path) -> None:
+    config_file.write_text('wikipedia_langs = ["en", "ja"]\n')
+
+    assert load_settings().wikipedia_langs == ("en", "ja")
+    assert load_settings(wikipedia_langs=["ZH-Yue"]).wikipedia_langs == ("zh-yue",)
+    assert load_settings(wikipedia_langs=None).wikipedia_langs == ("en", "ja")
+
+
+@pytest.mark.parametrize("code", ["evil.com/x", "en.evil", "a@b", "en:80", "en\n", "e", ""])
+def test_unsafe_language_codes_are_refused(code: str) -> None:
+    with pytest.raises(ConfigError, match="not a Wikipedia language code"):
+        load_settings(wikipedia_langs=[code])

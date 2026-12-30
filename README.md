@@ -9,7 +9,7 @@
 Kuebiko is an open-source deep-research engine. It is designed to search web archives, open-access papers, public records, books and discussions at once, keep what it finds in a local library, and write Markdown reports that cite stored sources. It will run as a command-line tool and as an MCP server for Claude and other agents.
 
 > [!NOTE]
-> **Kuebiko is pre-alpha.** Today you can install it and run `--version` and `--help`. Research features arrive milestone by milestone; see [Status](#status).
+> **Kuebiko is pre-alpha.** Today you can search five archives and open old versions of web pages. Written reports come next; see [Status](#status).
 
 ## Quickstart
 
@@ -19,8 +19,11 @@ You need [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-
 git clone https://github.com/onatsheh/kuebiko-archives.git
 cd kuebiko-archives
 uv sync
-uv run kuebiko --version
+uv run kuebiko search "kyoto protocol"
+uv run kuebiko wayback example.com --at 2010-06-01
 ```
+
+No account or key is needed. See [every command](docs/cli.md) and [every source](docs/sources.md).
 
 ## How it will work
 
@@ -48,8 +51,8 @@ The CLI and the MCP server share this same core.
 |---|---|---|
 | M0 | Package, tooling, CI, docs | Done |
 | M1 | Polite HTTP client, text extraction, local library | Done |
-| M2 | Wayback Machine, OpenAlex, arXiv, Wikipedia, SearXNG | Next |
-| M3 | `kuebiko research` with cited reports | Planned |
+| M2 | Search in the Wayback Machine, OpenAlex, arXiv, Wikipedia and SearXNG | Done |
+| M3 | `kuebiko research` with cited reports | Next |
 | M4 | MCP server, with setup for Claude Code and Claude Desktop | Planned |
 | M5 | Seven more sources, plus Unpaywall | Planned |
 | M6 | Optional semantic search, projects, export | Planned |

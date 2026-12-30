@@ -23,6 +23,8 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "pypdfium2>=5.16.1",
+    "rich>=15.0.0",
+    "structlog>=26.1.0",
     "trafilatura>=2.4.0",
     "typer>=0.31.0",
 ]

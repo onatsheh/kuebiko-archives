@@ -1,5 +1,6 @@
 """The local research library: every stored document, searchable offline."""
 
+import re
 import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
@@ -11,6 +12,12 @@ from kuebiko.models import Document, Hit, LibraryMatch
 
 SCHEMA_VERSION = 1
 CHUNK_CHARS = 1000
+
+# Chinese and Japanese put no spaces between words, so FTS5 would index a sentence as one word.
+# An invisible separator around each character makes every character a word of its own.
+_SEPARATOR = "\u200b"
+_CJK = r"[\u3005-\u3007\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff66-\uff9f\U00020000-\U0003ffff]"
+_CJK_EDGE = re.compile(f"(?<={_CJK})|(?={_CJK})")
 
 _SCHEMA = f"""
 BEGIN IMMEDIATE;
@@ -109,10 +116,11 @@ class Library:
                 (document.id, document.hit.source, document.hit.model_dump_json()),
             )
             for chunk in _chunks(document.text) if added else ():
+                words = _separate(chunk)
                 row = self._db.execute(
-                    "INSERT INTO chunks (doc_id, text) VALUES (?, ?)", (document.id, chunk)
+                    "INSERT INTO chunks (doc_id, text) VALUES (?, ?)", (document.id, words)
                 ).lastrowid
-                self._db.execute("INSERT INTO chunks_fts (rowid, text) VALUES (?, ?)", (row, chunk))
+                self._db.execute("INSERT INTO chunks_fts (rowid, text) VALUES (?, ?)", (row, words))
 
     def get(self, doc_id: str) -> Document | None:
         row = self._db.execute(
@@ -140,16 +148,26 @@ class Library:
         words = text.replace("\0", " ").replace('"', " ").split()
         if not words:
             return []
-        rows = self._db.execute(_SEARCH, (" ".join(f'"{word}"' for word in words), limit))
+        rows = self._db.execute(
+            _SEARCH, (" ".join(f'"{_separate(word)}"' for word in words), limit)
+        )
         matches = []
         for doc_id, snippet, rank, data in rows:
             hit = Hit.model_validate_json(data)
             matches.append(
                 LibraryMatch(
-                    doc_id=doc_id, title=hit.title, url=hit.url, snippet=snippet, score=-rank
+                    doc_id=doc_id,
+                    title=hit.title,
+                    url=hit.url,
+                    snippet=snippet.replace(_SEPARATOR, ""),
+                    score=-rank,
                 )
             )
         return matches
+
+
+def _separate(text: str) -> str:
+    return _CJK_EDGE.sub(_SEPARATOR, text)
 
 
 def _chunks(text: str) -> Iterator[str]:

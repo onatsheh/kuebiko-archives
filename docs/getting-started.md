@@ -6,13 +6,15 @@ You need [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-
 git clone https://github.com/onatsheh/kuebiko-archives.git
 cd kuebiko-archives
 uv sync
-uv run kuebiko --version
+uv run kuebiko search "kyoto protocol"
 ```
 
-The last command prints the version:
+The last command searches arXiv, OpenAlex and Wikipedia, and needs no account or key. It also says why it skipped the other two sources: SearXNG needs [a server of your own](sources.md), and the Wayback Machine looks up addresses instead of words.
 
-```text
-kuebiko 0.1.0.dev0
+To open a web page as it was on a given day:
+
+```sh
+uv run kuebiko wayback example.com --at 2010-06-01
 ```
 
-That is all Kuebiko does so far. The first search command arrives in milestone M2, and installation from PyPI arrives with v0.1.0.
+Next, see [every command](cli.md), or [search Wikipedia in other languages](cli.md#wikipedia-languages). Installation from PyPI arrives with v0.1.0.

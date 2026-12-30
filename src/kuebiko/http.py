@@ -21,6 +21,7 @@ from time import monotonic
 from typing import NamedTuple, Self
 
 import httpx
+import structlog
 from hishel import AsyncSqliteStorage
 from hishel.httpx import AsyncCacheTransport
 from protego import Protego
@@ -30,6 +31,8 @@ from kuebiko import __version__
 from kuebiko.config import Settings
 from kuebiko.errors import BlockedError, FetchError
 from kuebiko.models import ApiAccess, FetchedPage
+
+log = structlog.get_logger()
 
 ROBOT_NAME = "KuebikoArchives"
 REPO_URL = "https://github.com/onatsheh/kuebiko-archives"
@@ -219,6 +222,8 @@ class _Network(httpx.AsyncBaseTransport):
             await self._wait_for_turn(host, route.interval)
             delay = 2**attempt * random.uniform(0.5, 1.5)
             status = None
+            # This URL has no key yet, so it is safe to log.
+            log.info("request", url=str(request.url), attempt=attempt + 1)
             try:
                 response = await self._send(request, route, attempt)
             except httpx.RequestError as error:
@@ -234,6 +239,7 @@ class _Network(httpx.AsyncBaseTransport):
                     f"{host} asked Kuebiko to wait {delay:.0f} seconds. Try again later.", status
                 )
             if attempt < ATTEMPTS - 1:
+                log.info("retrying", host=host, problem=problem, seconds=round(delay, 1))
                 await sleep(delay)
         raise FetchError(
             f"{host} {problem} after {ATTEMPTS} attempts. "
@@ -252,6 +258,7 @@ class _Network(httpx.AsyncBaseTransport):
                         f"Try again in {delay:.0f} seconds."
                     )
                 if delay > 0:
+                    log.info("waiting", host=host, seconds=round(delay, 1))
                     await sleep(delay)
             self._last_request[host] = monotonic()
 
