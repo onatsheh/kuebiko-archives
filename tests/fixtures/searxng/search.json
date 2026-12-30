@@ -1,0 +1,35 @@
+{
+ "query": "kyoto protocol",
+ "results": [
+  {
+   "url": "https://unfccc.int/kyoto_protocol",
+   "engine": "duckduckgo",
+   "parsed_url": ["https", "unfccc.int", "/kyoto_protocol", "", "", ""],
+   "template": "default.html",
+   "title": "What is the Kyoto Protocol?",
+   "content": "The Kyoto Protocol was adopted on 11 December 1997.",
+   "publishedDate": "2020-02-16T00:00:00",
+   "engines": ["duckduckgo", "brave"],
+   "positions": [1, 2],
+   "score": 3.0,
+   "category": "general"
+  },
+  {
+   "url": "https://example.org/treaty",
+   "engine": "brave",
+   "title": "A treaty",
+   "content": "",
+   "publishedDate": null,
+   "engines": ["brave"],
+   "score": 0.5,
+   "category": "general"
+  },
+  {"url": "magnet:?xt=urn:btih:0", "engine": "files", "title": "Not a web page", "content": "", "score": 0.2},
+  {"url": null, "engine": "facts", "title": "No address", "content": ""}
+ ],
+ "answers": [],
+ "corrections": [],
+ "infoboxes": [],
+ "suggestions": [],
+ "unresponsive_engines": []
+}
