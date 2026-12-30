@@ -8,11 +8,6 @@ from pypdfium2 import PdfDocument, PdfiumError  # type: ignore[import-untyped]
 
 from kuebiko.errors import ExtractionError
 
-with warnings.catch_warnings():
-    # Its download code, which Kuebiko never uses, warns that a proxy package is missing.
-    warnings.filterwarnings("ignore", message="SOCKS support")
-    import trafilatura
-
 # Every failure becomes an ExtractionError, so its own messages would only repeat it.
 logging.getLogger("trafilatura").setLevel(logging.CRITICAL + 1)
 
@@ -61,6 +56,12 @@ def _decode(body: bytes, charset: str | None) -> str | None:
 
 
 def _from_html(body: bytes, charset: str | None) -> str:
+    # Loading this takes seconds on some computers, and most commands never need it.
+    with warnings.catch_warnings():
+        # Its download code, which Kuebiko never uses, warns that a proxy package is missing.
+        warnings.filterwarnings("ignore", message="SOCKS support")
+        import trafilatura
+
     # Without a usable charset, trafilatura detects one from the bytes.
     return trafilatura.extract(_decode(body, charset) or body) or ""
 
