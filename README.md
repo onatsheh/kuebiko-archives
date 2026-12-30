@@ -25,7 +25,7 @@ uv run kuebiko --version
 ## How it will work
 
 ```mermaid
-flowchart LR
+flowchart TD
     Q[Question] --> P["Planner<br/>(LLM, optional)"]
     P --> F[Parallel fan-out]
     F --> S[Sources]
@@ -47,8 +47,8 @@ The CLI and the MCP server share this same core.
 | Milestone | What it adds | State |
 |---|---|---|
 | M0 | Package, tooling, CI, docs | Done |
-| M1 | Polite HTTP client, text extraction, local library | Next |
-| M2 | Wayback Machine, OpenAlex, arXiv, Wikipedia, SearXNG | Planned |
+| M1 | Polite HTTP client, text extraction, local library | Done |
+| M2 | Wayback Machine, OpenAlex, arXiv, Wikipedia, SearXNG | Next |
 | M3 | `kuebiko research` with cited reports | Planned |
 | M4 | MCP server, with setup for Claude Code and Claude Desktop | Planned |
 | M5 | Seven more sources, plus Unpaywall | Planned |

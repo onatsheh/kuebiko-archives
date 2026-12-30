@@ -3,7 +3,7 @@
 Kuebiko is an open-source deep-research engine. You ask one question, and it searches many free public archives at once, keeps what it finds in a local library, and writes a Markdown report whose citations you can check.
 
 !!! warning "Pre-alpha"
-    Only installation, `--version` and `--help` work today. Pages about later features describe the planned design and say which milestone delivers it.
+    The core library is built, but the only commands so far are `--version` and `--help`. Pages about later features describe the planned design and say which milestone delivers it.
 
 - **[Getting started](getting-started.md):** install Kuebiko and check that it runs.
 - **[Sources](sources.md):** the archives planned for version 1.

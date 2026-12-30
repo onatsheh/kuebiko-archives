@@ -48,6 +48,7 @@ kuebiko-archives/
 │   ├── cli.py              # typer app
 │   ├── mcp_server.py       # MCP server exposing core ops as tools
 │   ├── config.py           # pydantic-settings; TOML + env
+│   ├── errors.py           # user-facing errors: what went wrong, how to fix it
 │   ├── models.py           # Query, Hit, Document, Citation, Report
 │   ├── http.py             # PoliteClient: robots, rate limit, retries, cache
 │   ├── extract.py          # HTML → text (trafilatura), PDF → text (pypdfium2)
@@ -117,7 +118,7 @@ class Hit(BaseModel):
     score: float | None
 
 class Document(BaseModel):
-    id: str                     # sha256 of canonical URL + archived_at
+    id: str                     # sha256 of canonical URL + archived_at + text hash
     hit: Hit
     text: str
     content_type: str
@@ -139,6 +140,10 @@ class Source(Protocol):
     async def search(self, query: Query) -> list[Hit]: ...
     async def fetch(self, hit: Hit) -> Document: ...   # default: PoliteClient + extract
 ```
+
+**Canonical URL:** scheme and host in lowercase, without the default port, the fragment, or the tracking parameters `utm_*`, `gclid` and `fbclid`. Everything else is kept.
+
+**Document IDs** include a hash of the text, so a page that changes is stored as a new document and citations to the old text stay valid.
 
 Sources self-register via a decorator. Adding a source = one file + fixtures + tests. Nothing else changes.
 
@@ -175,13 +180,15 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 
 - `PoliteClient` wraps `httpx.AsyncClient`:
   - robots.txt checked and cached per host for web pages; disallowed paths are skipped, never fetched.
-  - If robots.txt itself returns 404, the host has no rules. If it returns 403 or 5xx, no web page on that host is fetched.
+  - If robots.txt itself returns 404, the host has no rules. If it returns 403 or 5xx, or can't be reached, no web page on that host is fetched.
+  - robots.txt is parsed with `protego`, which supports wildcards and longest-match rules. A `Crawl-delay` slower than our own limit is honoured for web pages.
   - Documented official API endpoints follow the provider's published API terms and rate limits instead of robots.txt. Each source declares its exact endpoints in code (`api_endpoints`); nothing outside them is exempt.
   - Token-bucket rate limit per host (default 1 req/s, overridable per source to match published API limits).
-  - Retries with exponential backoff + jitter on 429/5xx; honours `Retry-After`.
+  - Retries with exponential backoff + jitter on 429/5xx and connection errors, up to 4 attempts; honours `Retry-After` up to 60 seconds, then fails with a clear error.
+  - Web pages at private network addresses are refused, including after a redirect. The client connects to the exact IP address it checked. Declared API endpoints are allowed, so a self-hosted SearXNG works.
   - User-Agent: `KuebikoArchives/<version> (+<repo url>; <contact email from config>)`.
-  - On-disk HTTP cache (`hishel`) so repeated research doesn't re-hit archives.
-- No credential handling beyond optional API keys read from env / config. Keys are never logged.
+  - On-disk HTTP cache (`hishel`) so repeated research doesn't re-hit archives. Live pages and API responses are reused for 24 hours (configurable), whatever the site's caching headers say. Archive captures at a fixed timestamp are kept permanently.
+- No credential handling beyond optional API keys read from env / config. Keys are never logged and never written to the cache.
 - Downloaded content is untrusted: no execution, size caps on bodies (default 25 MB), content-type allowlist.
 - Content passed to the LLM is wrapped and labelled as untrusted source material (prompt-injection hygiene).
 
@@ -193,7 +200,7 @@ Sources self-register via a decorator. Adding a source = one file + fixtures + t
 - Tables: `documents`, `hits`, `projects`, `project_documents`, `chunks`.
 - FTS5 virtual table over chunks for keyword search.
 - Embeddings: optional, `sqlite-vec` + a local model (`fastembed`) — off by default, enabled in config.
-- Dedupe on canonical URL + capture timestamp.
+- Dedupe on canonical URL + capture timestamp + text hash. Every distinct version of a page is kept.
 - `projects` group documents per research question so libraries stay organised.
 
 ---
