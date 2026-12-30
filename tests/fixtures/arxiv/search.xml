@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/qDtLV2qBy89iTs4S00YZ2S3srTo</id>
+  <title>arXiv Query: search_query=all:"graph" AND all:"kernels"&amp;id_list=&amp;start=0&amp;max_results=2</title>
+  <updated>2026-12-30T09:31:54Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:%22graph%22+AND+all:%22kernels%22&amp;start=0&amp;max_results=2&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>2</opensearch:itemsPerPage>
+  <opensearch:totalResults>3596</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1703.02379v3</id>
+    <title>Global Weisfeiler-Lehman Graph Kernels</title>
+    <updated>2017-09-22T13:12:36Z</updated>
+    <link href="https://arxiv.org/abs/1703.02379v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1703.02379v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Most state-of-the-art graph kernels only take local graph properties into account, i.e., the kernel is computed with regard to properties of the neighborhood of vertices or other small substructures. On the other hand, kernels that do take global graph propertiesinto account may not scale well to large graph databases. Here we propose to start exploring the space between local and global graph kernels, striking the balance between both worlds. Specifically, we introduce a novel graph kernel based on the $k$-dimensional Weisfeiler-Lehman algorithm. Unfortunately, the $k$-dimensional Weisfeiler-Lehman algorithm scales exponentially in $k$. Consequently, we devise a stochastic version of the kernel with provable approximation guarantees using conditional Rademacher averages. On bounded-degree graphs, it can even be computed in constant time. We support our theoretical results with experiments on several graph classification benchmarks, showing that our kernels often outperform the state-of-the-art in terms of classification accuracies.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-03-07T13:57:55Z</published>
+    <arxiv:comment>10 pages, accepted at IEEE ICDM 2017 ("Glocalized Weisfeiler-Lehman Graph Kernels: Global-Local Feature Maps of Graphs")</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Christopher Morris</name>
+    </author>
+    <author>
+      <name>Kristian Kersting</name>
+    </author>
+    <author>
+      <name>Petra Mutzel</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1302.6863v3</id>
+    <title>Kernelization Using Structural Parameters on Sparse Graph Classes</title>
+    <updated>2015-04-20T15:33:32Z</updated>
+    <link href="https://arxiv.org/abs/1302.6863v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1302.6863v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  Meta-theorems for polynomial (linear) kernels have been the subject of intensive research in parameterized complexity. Heretofore, meta-theorems for linear kernels exist on graphs of bounded genus, $H$-minor-free graphs, and $H$-topological-minor-free graphs. To the best of our knowledge, no meta-theorems for polynomial kernels are known for any larger sparse graph classes; e.g., for classes of bounded expansion or for nowhere dense ones. In this paper we prove such meta-theorems for the two latter cases. More specifically, we show that graph problems that have finite integer index (FII) have linear kernels on graphs of bounded expansion when parameterized by the size of a modulator to constant-treedepth graphs. For nowhere dense graph classes, our result yields almost-linear kernels. While our parameter may seem rather strong, we argue that a linear kernelization result on graphs of bounded expansion with a weaker parameter (than treedepth modulator) would fail to include some of the problems covered by our framework. Moreover, we only require the problems to have FII on graphs of constant treedepth. This allows us to prove linear kernels for problems such as Longest Path/Cycle, Exact $s,t$-Path, Treewidth, and Pathwidth, which do not have FII on general graphs (and the first two not even on bounded treewidth graphs).</summary>
+    <category term="cs.DS" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2013-02-27T14:49:43Z</published>
+    <arxiv:comment>A preliminary version appeared as an extended abstract in the proceedings of ESA 2013, and one section in the proceedings of IPEC 2014. Changes from the previous version: inclusion of the IPEC 2014 results; much stronger conclusion for the case of nowhere dense graph classes; inclusion of some additional problems in the framework, e.g., of the branchwidth problem</arxiv:comment>
+    <arxiv:primary_category term="cs.DS"/>
+    <author>
+      <name>Jakub Gajarský</name>
+    </author>
+    <author>
+      <name>Petr Hliněný</name>
+    </author>
+    <author>
+      <name>Jan Obdržálek</name>
+    </author>
+    <author>
+      <name>Sebastian Ordyniak</name>
+    </author>
+    <author>
+      <name>Felix Reidl</name>
+    </author>
+    <author>
+      <name>Peter Rossmanith</name>
+    </author>
+    <author>
+      <name>Fernando Sánchez Villaamil</name>
+    </author>
+    <author>
+      <name>Somnath Sikdar</name>
+    </author>
+  </entry>
+</feed>
